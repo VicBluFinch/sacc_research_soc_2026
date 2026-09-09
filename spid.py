@@ -20,28 +20,24 @@ def run_spider():
         if response.status_code == 200:
             print('访问成功！')
             soup = BeautifulSoup(response.content,'html.parser')
-            txt1 = soup.find_all('span',attrs={'class':"news_title"})
-            for span in txt1:                      # 遍历每个 span
-                a_tag = span.find('a')             # 在当前 span 内找 a 标签（只取第一个）
-                if a_tag:
-                    title = a_tag.get_text(strip=True) 
-                    title_tags.append(title)  # 获取标题文本
-                    href = a_tag.get('href') if a_tag.get('href') else ''
-                    if href:
-                        link = urljoin (url,href)
-                        links.append(link)
-                    else:
-                        links.append('')
+            txt1 = soup.find('div',attrs={'class':"wrapper main2"})
+            txt2 = txt1.find('div',attrs={'class':"ml"})
+            lis = txt2.find_all('li')
+            for li in lis:
+                span_tag = li.find('span',attrs={'class':"news_title"}) 
+                a_tag = span_tag.find('a') if span_tag else None
+
+                title_tag = a_tag.get_text(strip=True) if a_tag else ''       # 在当前 span 内找 a 标签（只取第一个）
+                title_tags.append(title_tag)
+                href = a_tag.get('href') if a_tag.get('href') else ''
+                if href:
+                    link = urljoin (url,href)
+                    links.append(link)
                 else:
-                    title_tags.append('')
                     links.append('')
-            txt2 = soup.find_all('span',attrs={'class':"news_meta"})
-            for all_dates in txt2:
-                date_tags.append(all_dates.get_text(strip=True))
-            while len(date_tags) < len(title_tags):
-                date_tags.append('')
-            # data_append()
-            # 现在将各个数据列表中的结果整合成字典，并存入data列表中
+                date_tag = li.find('span',attrs={'class':"news_meta"})
+                date_tags.append(date_tag.get_text(strip=True) if date_tag else '')
+                #  现在将各个数据列表中的结果整合成字典，并存入data列表中
             for idx in range(1,6):
                 data.append({'页面':sheets[idx-1],'日期':date_tags[idx-1],'标题':title_tags[idx-1],'详情链接':links[idx-1]})
             # print(data)
@@ -63,4 +59,4 @@ def run_spider():
         print(f'爬虫模块运行发生错误{e}')
 if __name__ =='__main__':
     run_spider()
-
+           
